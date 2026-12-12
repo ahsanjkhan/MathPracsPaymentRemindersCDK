@@ -150,35 +150,3 @@ export const ALARM_SNS_TOPIC_ID = 'PaymentRemindersAlarmTopic';
 
 // CloudWatch Alarms
 export const METRICS_NAMESPACE = 'MathPracs/PaymentReminders';
-
-export const ALARM_STUDENT_INFO_DDB_ID = 'StudentInfoDDBCompositeAlarm';
-export const ALARM_STUDENT_INFO_DDB_NAME = 'mathpracs-payment-reminders-student-info-ddb-composite';
-export const ALARM_STUDENT_INFO_DDB_DESCRIPTION = 'Payment Reminders: student data lookup or update failure';
-
-export const ALARM_TUTOR_INFO_DDB_ID = 'TutorInfoDDBCompositeAlarm';
-export const ALARM_TUTOR_INFO_DDB_NAME = 'mathpracs-payment-reminders-tutor-info-ddb-composite';
-export const ALARM_TUTOR_INFO_DDB_DESCRIPTION = 'Payment Reminders: tutor data lookup failure';
-
-export const ALARM_PAYMENT_REMINDER_DDB_ID = 'PaymentReminderDDBCompositeAlarm';
-export const ALARM_PAYMENT_REMINDER_DDB_NAME = 'mathpracs-payment-reminders-ddb-composite';
-export const ALARM_PAYMENT_REMINDER_DDB_DESCRIPTION = 'Payment Reminders: reminder table or session scan failure';
-
-export const ALARM_TRANSACTIONS_DDB_ID = 'TransactionsDDBCompositeAlarm';
-export const ALARM_TRANSACTIONS_DDB_NAME = 'mathpracs-payment-reminders-transactions-ddb-composite';
-export const ALARM_TRANSACTIONS_DDB_DESCRIPTION = 'Payment Reminders: transaction read or write failure';
-
-export const ALARM_TUTOR_TRANSACTIONS_DDB_ID = 'TutorTransactionsDDBCompositeAlarm';
-export const ALARM_TUTOR_TRANSACTIONS_DDB_NAME = 'mathpracs-payment-reminders-tutor-transactions-ddb-composite';
-export const ALARM_TUTOR_TRANSACTIONS_DDB_DESCRIPTION = 'Payment Reminders: tutor transaction read or write failure';
-
-export const ALARM_BUSINESS_INTERNAL_DEBTS_DDB_ID = 'BusinessInternalDebtsDDBCompositeAlarm';
-export const ALARM_BUSINESS_INTERNAL_DEBTS_DDB_NAME = 'mathpracs-payment-reminders-business-internal-debts-ddb-composite';
-export const ALARM_BUSINESS_INTERNAL_DEBTS_DDB_DESCRIPTION = 'Payment Reminders: business internal debts read or write failure';
-
-export const ALARM_API_FAILURE_ID = 'APIFailureCompositeAlarm';
-export const ALARM_API_FAILURE_NAME = 'mathpracs-payment-reminders-api-failure-composite';
-export const ALARM_API_FAILURE_DESCRIPTION = 'Payment Reminders: external API call failure';
-
-export const ALARM_UNKNOWN_FAILURES_ID = 'UnknownFailuresCompositeAlarm';
-export const ALARM_UNKNOWN_FAILURES_NAME = 'mathpracs-payment-reminders-unknown-failures-composite';
-export const ALARM_UNKNOWN_FAILURES_DESCRIPTION = 'Payment Reminders: unhandled exception in Lambda';
