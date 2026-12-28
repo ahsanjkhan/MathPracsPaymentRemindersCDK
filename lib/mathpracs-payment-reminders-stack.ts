@@ -25,6 +25,7 @@ import {
   IMPORTED_BUSINESS_PAYMENT_LAMBDA_ENV_VAR_KEY_TUTOR_TRANSACTIONS_TABLE_NAME,
   IMPORTED_BUSINESS_PAYMENT_LAMBDA_ENV_VAR_KEY_TUTORS_TABLE_NAME,
   IMPORTED_BUSINESS_PAYMENT_LAMBDA_ENV_VAR_KEY_BUSINESS_INTERNAL_DEBTS_TABLE_NAME,
+  IMPORTED_BUSINESS_PAYMENT_LAMBDA_ENV_VAR_KEY_BUSINESS_EXPENSES_TABLE_NAME,
   IMPORTED_BUSINESS_PAYMENT_LAMBDA_ENV_VAR_KEY_DISCORD_API_SECRETS_ARN,
   BUSINESS_REMINDERS_EVENTBRIDGE_RULE_NAME,
   BUSINESS_REMINDERS_EVENTBRIDGE_RULE_ID,
@@ -150,6 +151,7 @@ export class MathPracsPaymentRemindersStack extends cdk.Stack {
     const importedTransactionsTableArn = cdk.Fn.importValue('MathPracs-TransactionsTable-Arn');
     const importedTutorTransactionsTableArn = cdk.Fn.importValue('MathPracs-TutorTransactionsTable-Arn');
     const importedBusinessInternalDebtsTableArn = cdk.Fn.importValue('MathPracs-BusinessInternalDebtsTable-Arn');
+    const importedBusinessExpensesTableArn = cdk.Fn.importValue('MathPracs-BusinessExpensesTable-Arn');
     const importedDiscordApiSecretsArn = cdk.Fn.importValue('MathPracs-DiscordCredentials-Arn');
 
     // Lookup tables and extract their names
@@ -161,6 +163,7 @@ export class MathPracsPaymentRemindersStack extends cdk.Stack {
     const importedTransactionsTableName = aws_dynamodb.Table.fromTableArn(this, 'TransactionsTableName', importedTransactionsTableArn).tableName;
     const importedTutorTransactionsTableName = aws_dynamodb.Table.fromTableArn(this, 'TutorTransactionsTableName', importedTutorTransactionsTableArn).tableName;
     const importedBusinessInternalDebtsTableName = aws_dynamodb.Table.fromTableArn(this, 'BusinessInternalDebtsTableName', importedBusinessInternalDebtsTableArn).tableName;
+    const importedBusinessExpensesTableName = aws_dynamodb.Table.fromTableArn(this, 'BusinessExpensesTableName', importedBusinessExpensesTableArn).tableName;
 
     // DynamoDB Tables
     const studentPaymentTable = new dynamodb.Table(this, STUDENT_PAYMENT_TABLE_ID, {
@@ -250,6 +253,7 @@ export class MathPracsPaymentRemindersStack extends cdk.Stack {
     businessPaymentLambda.addEnvironment(IMPORTED_BUSINESS_PAYMENT_LAMBDA_ENV_VAR_KEY_TUTOR_TRANSACTIONS_TABLE_NAME, importedTutorTransactionsTableName);
     businessPaymentLambda.addEnvironment(IMPORTED_BUSINESS_PAYMENT_LAMBDA_ENV_VAR_KEY_TUTORS_TABLE_NAME, importedTutorsV2TableName);
     businessPaymentLambda.addEnvironment(IMPORTED_BUSINESS_PAYMENT_LAMBDA_ENV_VAR_KEY_BUSINESS_INTERNAL_DEBTS_TABLE_NAME, importedBusinessInternalDebtsTableName);
+    businessPaymentLambda.addEnvironment(IMPORTED_BUSINESS_PAYMENT_LAMBDA_ENV_VAR_KEY_BUSINESS_EXPENSES_TABLE_NAME, importedBusinessExpensesTableName);
     businessPaymentLambda.addEnvironment(IMPORTED_BUSINESS_PAYMENT_LAMBDA_ENV_VAR_KEY_DISCORD_API_SECRETS_ARN, importedDiscordApiSecretsArn);
 
     // Muaz-only Adjustment Lambda
@@ -388,7 +392,8 @@ export class MathPracsPaymentRemindersStack extends cdk.Stack {
       resources: [
           importedTransactionsTableArn,
           importedTutorTransactionsTableArn,
-          importedTutorsV2TableArn
+          importedTutorsV2TableArn,
+          importedBusinessExpensesTableArn
       ]
     }));
 
@@ -505,6 +510,7 @@ export class MathPracsPaymentRemindersStack extends cdk.Stack {
       { metricName: 'TransactionsDDB', reasons: ['PutTransactionException', 'TransactionsScanException'], namePrefix: 'transactions-ddb' },
       { metricName: 'TutorTransactionsDDB', reasons: ['PutTutorTransactionException', 'TutorTransactionsScanException'], namePrefix: 'tutor-transactions-ddb' },
       { metricName: 'BusinessInternalDebtsDDB', reasons: ['DebtsScanException', 'PutDebtException'], namePrefix: 'business-internal-debts-ddb' },
+      { metricName: 'BusinessExpensesDDB', reasons: ['ExpensesScanException'], namePrefix: 'business-expenses-ddb' },
       { metricName: 'APIFailure', reasons: ['DiscordSendFailed', 'TutorDiscordSendFailed'], namePrefix: 'api-failure' },
       { metricName: 'UnknownFailures', reasons: ['UnhandledException'], namePrefix: 'unknown-failures' },
     ];

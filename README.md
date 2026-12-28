@@ -57,7 +57,7 @@ After this, all future changes are deployed automatically via the pipeline.
 #### Stack Dependencies
 
 This stack imports shared resources from [MathPracs-TutoringManagement-CDK](https://github.com/ahsanjkhan/MathPracs-TutoringManagement-CDK):
-- Sessions, StudentsV2, StudentsMetadataV2, TutorsV2, TutorsMetadataV2, Transactions, TutorTransactions, BusinessInternalDebts DynamoDB Tables
+- Sessions, StudentsV2, StudentsMetadataV2, TutorsV2, TutorsMetadataV2, Transactions, TutorTransactions, BusinessInternalDebts, BusinessExpenses DynamoDB Tables
 - Discord API Secrets
 
 **That stack must be deployed first** in the target account.
