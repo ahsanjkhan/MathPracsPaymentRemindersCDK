@@ -13,10 +13,11 @@ This uses the power of AWS Cloud Development Kit (CDK) to create or import the f
 3. AWS DynamoDB Tables
 4. AWS EventBridge Schedulers
 5. AWS SecretsManager (Twilio API + Discord API imported from TutoringManagement stack)
+6. AWS CloudWatch Alarms, one per payment Lambda and named after it, that go off when that Lambda reports any failure. They notify an AWS SNS Topic, whose alarm notifier Lambda posts to Discord with a link to that Lambda's logs. There is one alarm per Lambda, not one per failure reason, because AWS charges for every alarm; a new kind of failure needs no new alarm
 
 ### What Are The Components
 
-AWS CodePipeline, AWS Lambda, AWS DynamoDB, AWS EventBridge Scheduler, AWS SecretsManager, Discord API, Twilio API.
+AWS CodePipeline, AWS Lambda, AWS DynamoDB, AWS EventBridge Scheduler, AWS SecretsManager, AWS CloudWatch, AWS SNS, AWS SQS, Discord API, Twilio API.
 
 ### Multi-Account Pipeline
 

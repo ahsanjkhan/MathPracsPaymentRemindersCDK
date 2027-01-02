@@ -151,3 +151,5 @@ export const ALARM_SNS_TOPIC_ID = 'PaymentRemindersAlarmTopic';
 
 // CloudWatch Alarms
 export const METRICS_NAMESPACE = 'MathPracs/PaymentReminders';
+export const METRIC_FAILURES = 'Failures';
+export const ALARM_FAILURES_DESCRIPTION = 'This Lambda reported a failure, see its logs';
