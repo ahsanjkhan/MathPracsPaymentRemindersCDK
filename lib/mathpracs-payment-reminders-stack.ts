@@ -135,6 +135,8 @@ import {
   ALARM_SNS_TOPIC_NAME,
   ALARM_SNS_TOPIC_ID,
   METRICS_NAMESPACE,
+  METRIC_FAILURES,
+  ALARM_FAILURES_DESCRIPTION,
 } from "../config/constants";
 import {aws_dynamodb, aws_iam} from "aws-cdk-lib";
 
@@ -502,38 +504,23 @@ export class MathPracsPaymentRemindersStack extends cdk.Stack {
       deadLetterQueue: alarmNotifierDlq,
     }));
 
-    // CloudWatch Alarms — per-dimension alarms (with SNS action)
-    const alarmConfig: { metricName: string; reasons: string[]; namePrefix: string }[] = [
-      { metricName: 'StudentInfoDDB', reasons: ['MetadataScanException', 'StudentsScanException', 'MissingStudentName', 'StudentNotFound', 'MissingDiscordChannel', 'InvalidHourlyPricing', 'MissingHourlyPricing', 'MissingNoShowPricing', 'BalanceUpdateException'], namePrefix: 'student-info-ddb' },
-      { metricName: 'TutorInfoDDB', reasons: ['MetadataScanException', 'MissingTutorId', 'InvalidHourlyRate', 'MissingDisplayName', 'MissingTutorPaymentChannel', 'BalanceUpdateException', 'TutorsScanException', 'TutorNotFound', 'FetchException'], namePrefix: 'tutor-info-ddb' },
-      { metricName: 'PaymentReminderDDB', reasons: ['SessionsScanException', 'GetReminderException', 'PutReminderException', 'UpdateProcessedDiscordException'], namePrefix: 'payment-reminder-ddb' },
-      { metricName: 'TransactionsDDB', reasons: ['PutTransactionException', 'TransactionsScanException'], namePrefix: 'transactions-ddb' },
-      { metricName: 'TutorTransactionsDDB', reasons: ['PutTutorTransactionException', 'TutorTransactionsScanException'], namePrefix: 'tutor-transactions-ddb' },
-      { metricName: 'BusinessInternalDebtsDDB', reasons: ['DebtsScanException', 'PutDebtException'], namePrefix: 'business-internal-debts-ddb' },
-      { metricName: 'BusinessExpensesDDB', reasons: ['ExpensesScanException'], namePrefix: 'business-expenses-ddb' },
-      { metricName: 'APIFailure', reasons: ['DiscordSendFailed', 'TutorDiscordSendFailed'], namePrefix: 'api-failure' },
-      { metricName: 'UnknownFailures', reasons: ['UnhandledException'], namePrefix: 'unknown-failures' },
-    ];
-
-    for (const config of alarmConfig) {
-      for (const reason of config.reasons) {
-        const alarm = new cloudwatch.Alarm(this, `${config.metricName}-${reason}-Alarm`, {
-          alarmName: `mathpracs-payment-reminders-${config.namePrefix}-${reason}`,
-          alarmDescription: `Payment Reminders: ${config.metricName} - ${reason}`,
-          metric: new cloudwatch.Metric({
-            namespace: METRICS_NAMESPACE,
-            metricName: config.metricName,
-            dimensionsMap: { Reason: reason },
-            statistic: 'Sum',
-            period: cdk.Duration.minutes(1),
-          }),
-          threshold: 1,
-          evaluationPeriods: 1,
-          comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
-          treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
-        });
-        alarm.addAlarmAction(new cloudwatch_actions.SnsAction(alarmTopic));
-      }
+    for (const lambdaName of [STUDENT_PAYMENT_LAMBDA_NAME, TUTOR_PAYMENT_LAMBDA_NAME, BUSINESS_PAYMENT_LAMBDA_NAME, MUAZ_ONLY_ADJUSTMENT_LAMBDA_NAME]) {
+      const failuresAlarm = new cloudwatch.Alarm(this, `${lambdaName}-FailuresAlarm`, {
+        alarmName: lambdaName,
+        alarmDescription: ALARM_FAILURES_DESCRIPTION,
+        metric: new cloudwatch.Metric({
+          namespace: METRICS_NAMESPACE,
+          metricName: METRIC_FAILURES,
+          dimensionsMap: { FunctionName: lambdaName },
+          statistic: 'Sum',
+          period: cdk.Duration.minutes(1),
+        }),
+        threshold: 1,
+        evaluationPeriods: 1,
+        comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+        treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+      });
+      failuresAlarm.addAlarmAction(new cloudwatch_actions.SnsAction(alarmTopic));
     }
 
     // Outputs
